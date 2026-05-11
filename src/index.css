@@ -1,0 +1,245 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=DotGothic16&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-mono: "VT323", monospace;
+  --font-pixel: "DotGothic16", sans-serif;
+  
+  --color-crt-bg: #050505;
+  --color-crt-text: #33ff66;
+  --color-crt-glow: rgba(51, 255, 102, 0.4);
+  --color-crt-blue: #00eeff;
+  --color-crt-blue-glow: rgba(0, 238, 255, 0.5);
+  --color-crt-border: #1a1a2e;
+}
+
+@layer base {
+  body {
+    @apply bg-crt-bg text-crt-text font-mono antialiased overflow-hidden select-none;
+    text-shadow: 0 0 5px var(--color-crt-glow);
+  }
+}
+
+@layer utilities {
+  .crt-container {
+    @apply relative w-full h-full overflow-hidden flex flex-col p-4 md:p-8;
+    background: radial-gradient(circle at center, #1a1a2e 0%, #050505 100%);
+  }
+
+  .crt-container::before {
+    content: " ";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.25),
+        rgba(0, 0, 0, 0.25) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .crt-container::after {
+    content: " ";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .noise-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 7;
+    animation: noise 0.15s steps(10) infinite;
+  }
+
+  @keyframes noise {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-5%, -5%); }
+    20% { transform: translate(-10%, 5%); }
+    30% { transform: translate(5%, -10%); }
+    40% { transform: translate(-5%, 15%); }
+    50% { transform: translate(-10%, 5%); }
+    60% { transform: translate(15%, 0); }
+    70% { transform: translate(0, 10%); }
+    80% { transform: translate(-15%, 0); }
+    90% { transform: translate(10%, 5%); }
+  }
+
+  .static-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      rgba(51, 255, 102, 0.06) 2px,
+      transparent 4px,
+      transparent 8px
+    );
+    pointer-events: none;
+    z-index: 8;
+    animation: staticMove 0.08s linear infinite;
+  }
+
+  @keyframes staticMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(4px); }
+  }
+
+  .pixel-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      linear-gradient(rgba(51, 255, 102, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(51, 255, 102, 0.05) 1px, transparent 1px);
+    background-size: 3px 3px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .color-fringe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      linear-gradient(90deg, rgba(255, 0, 0, 0.02) 0%, transparent 10%, transparent 90%, rgba(0, 255, 255, 0.02) 100%);
+    pointer-events: none;
+    z-index: 10;
+    mix-blend-mode: screen;
+  }
+
+  .flicker-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 238, 255, 0.02);
+    pointer-events: none;
+    z-index: 11;
+    animation: flickerOverlay 0.1s infinite;
+  }
+
+  @keyframes flickerOverlay {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.95; }
+    75% { opacity: 0.98; }
+  }
+
+  .vignette-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    z-index: 9;
+  }
+
+  .crt-bezel {
+    @apply fixed inset-0 pointer-events-none z-50 border-[20px] md:border-[40px] border-neutral-900 rounded-[20px] md:rounded-[40px] shadow-[inset_0_0_100px_rgba(0,0,0,0.8)];
+  }
+
+  /* Scanline effect */
+  .crt-screen::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255,  green, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 10;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+    opacity: 0.15;
+  }
+
+  /* Flicker effect */
+  .crt-screen::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: rgba(18, 16, 16, 0.1);
+    opacity: 0;
+    z-index: 11;
+    pointer-events: none;
+    animation: flicker 0.15s infinite;
+  }
+
+  @keyframes flicker {
+    0% { opacity: 0.27861; }
+    50% { opacity: 0.08523; }
+    100% { opacity: 0.27861; }
+  }
+
+  .scanline-move {
+    @apply absolute w-full h-20 z-20 pointer-events-none opacity-5;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(51, 255, 102, 0.5) 50%, rgba(0, 0, 0, 0) 100%);
+    top: -20%;
+    animation: scanline 8s linear infinite;
+  }
+
+  @keyframes scanline {
+    0% { top: -20%; }
+    100% { top: 120%; }
+  }
+
+  .text-huge-pixel {
+    font-size: clamp(4rem, 15vw, 12rem);
+    line-height: 0.85;
+    font-family: var(--font-mono);
+    @apply tracking-tighter uppercase;
+  }
+
+  .glitch-text {
+    animation: glitch 1s linear infinite;
+  }
+
+  @keyframes glitch {
+    2%, 64% { transform: translate(2px,0) skew(0deg); }
+    4%, 60% { transform: translate(-2px,0) skew(0deg); }
+    62% { transform: translate(0,0) skew(5deg); }
+  }
+
+  .nav-btn {
+    @apply px-4 py-2 border border-crt-text/30 hover:bg-crt-text/10 hover:text-white transition-all text-xs tracking-widest uppercase;
+  }
+
+  .content-frame {
+    @apply border border-crt-text/20 p-6 md:p-10 relative bg-black/40 backdrop-blur-sm;
+  }
+}
+
